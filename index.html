@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#191837">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121837'/%3E%3Cpath d='M22 9Q42 18 51 39L32 43Z' fill='%23fff1d2'/%3E%3Cpath d='M22 9L9 12L24 15Z' fill='%23ffb02e'/%3E%3Cpath d='M10 44Q31 49 55 42Q41 58 16 50Z' fill='%23fc7455'/%3E%3C/svg%3E">
+  <meta name="description" content="Un viaje de un solo botón por un mar de espejos, con música que cambia al volar.">
+  <meta property="og:title" content="Stillfall · Mirror Plains">
+  <meta property="og:description" content="Tap to jump. Hold to catch the wind. Sail through a day in 108 seconds.">
+  <meta property="og:image" content="https://itsfinidi.github.io/stillfall/assets/aurora.png">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
+  <meta property="og:image:alt" content="A traveler in a red skiff watches a whale breach under the aurora.">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Stillfall · Llanura de espejos</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <canvas data-t-aria="lienzo" aria-label="Llanura de espejos. Espacio o toque para saltar, mantén para planear. P pausa, M silencio, C foto, A ambiente."></canvas>
+  <header>
+    <svg viewBox="0 0 120 22" aria-hidden="true"><path d="M5 11h40m30 0h40M60 1Q61 10 69 11Q61 12 60 21Q59 12 51 11Q59 10 60 1Z"/></svg>
+    <h1>Stillfall</h1>
+    <p data-t="subtitulo">Llanura de espejos</p>
+  </header>
+  <nav aria-label="Controles">
+    <button id="foto" data-t-title="foto" title="Foto (C)" aria-label="Foto (C)">
+      <svg viewBox="0 0 24 24"><path d="M4 8.5h3.2l1.6-2.5h6.4l1.6 2.5H20v10H4z"/><circle cx="12" cy="13.2" r="3.3"/></svg>
+    </button>
+    <button id="ajustes" data-t-title="ajustes" title="Ajustes y diario" aria-label="Ajustes y diario" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+    </button>
+    <button id="sonido" aria-pressed="false" data-t-title="silenciar" title="Silenciar (M)" aria-label="Silenciar (M)">
+      <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="ondas" d="M15.5 9q2 3 0 6M18 5.5q6 6.5 0 13"/><path class="cruz" d="m16 10 5 5m0-5-5 5"/></svg>
+    </button>
+    <button id="pausa" data-t-title="pausa" title="Pausa (P)" aria-label="Pausa (P)" hidden>
+      <svg viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></svg>
+    </button>
+    <button id="pantalla" data-t-title="pantalla" title="Pantalla completa" aria-label="Pantalla completa" hidden>
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+    </button>
+  </nav>
+  <footer>
+    <div class="acciones">
+      <button id="comenzar">
+        <svg viewBox="0 0 20 20"><path d="M5 3.8Q5 2 6.5 3L17 9Q18.6 10 17 11L6.5 17Q5 18 5 16.2Z"/></svg>
+        <span data-t="comenzar">Comenzar</span>
+      </button>
+      <button id="deriva" class="sutil">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14q3-3 6 0t6 0 6 0M3 9.5q3-3 6 0t6 0 6 0"/></svg>
+        <span data-t="ambiente">Modo ambiente</span>
+      </button>
+    </div>
+    <p><span id="gesto">Toca</span> <span data-t="saltar">para saltar</span> <i>✦</i> <span data-t="planear">Mantén para planear</span></p>
+  </footer>
+  <div id="aviso" role="status" aria-live="polite"></div>
+
+  <dialog id="panel" aria-labelledby="t-ajustes">
+    <div class="cabecera">
+      <div role="tablist" class="pestanas">
+        <button role="tab" id="t-ajustes" aria-selected="true" aria-controls="s-ajustes" data-t="pestanaAjustes">Ajustes</button>
+        <button role="tab" id="t-diario" aria-selected="false" aria-controls="s-diario" tabindex="-1"><span data-t="pestanaDiario">Diario</span> <small id="cuenta"></small></button>
+      </div>
+      <button class="cerrar" data-t-title="cerrar" aria-label="Cerrar" title="Cerrar" value="cerrar">
+        <svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg>
+      </button>
+    </div>
+    <section id="s-ajustes" role="tabpanel" aria-labelledby="t-ajustes">
+      <fieldset class="fila">
+        <legend data-t="idioma">Idioma</legend>
+        <div class="segmentos">
+          <label><input type="radio" name="idioma" value="auto"><span data-t="auto">Auto</span></label>
+          <label><input type="radio" name="idioma" value="es"><span lang="es">ES</span></label>
+          <label><input type="radio" name="idioma" value="en"><span lang="en">EN</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="fila">
+        <legend data-t="calidad">Calidad</legend>
+        <div class="segmentos">
+          <label><input type="radio" name="calidad" value="alta"><span data-t="alta">Alta</span></label>
+          <label><input type="radio" name="calidad" value="baja"><span data-t="baja">Baja</span></label>
+        </div>
+      </fieldset>
+      <label class="fila interruptor">
+        <span><b data-t="reducido">Movimiento reducido</b><small data-t="reducidoNota">Sin zoom ni destellos</small></span>
+        <input type="checkbox" role="switch" name="reducido">
+      </label>
+      <label class="fila interruptor">
+        <span><b data-t="ambiente">Modo ambiente</b><small data-t="ambienteNota">El viajero sigue las corrientes solo</small></span>
+        <input type="checkbox" role="switch" name="ambiente">
+      </label>
+      <label class="fila deslizador"><b data-t="musica">Música</b><input type="range" name="musica" min="0" max="1" step="0.05"><output></output></label>
+      <label class="fila deslizador"><b data-t="sonidoAmbiente">Ambiente</b><input type="range" name="ambienteVol" min="0" max="1" step="0.05"><output></output></label>
+      <button id="grabar" class="fila boton" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle class="punto" cx="12" cy="12" r="3.4"/></svg>
+        <span data-t="grabar">Grabar vídeo · 20 s</span>
+      </button>
+      <p class="teclas" data-t="teclas">Espacio salta · P pausa · M silencio · C foto · A ambiente</p>
+    </section>
+    <section id="s-diario" role="tabpanel" aria-labelledby="t-diario" hidden>
+      <p id="vacio" class="nota" data-t="diarioVacio">Aún sin descubrir</p>
+      <h2 data-t="lugares">Lugares</h2>
+      <ul id="d-lugares"></ul>
+      <h2 data-t="sucesos">Sucesos</h2>
+      <ul id="d-sucesos"></ul>
+    </section>
+  </dialog>
+
+  <dialog id="retrato" aria-labelledby="r-titulo">
+    <div class="cabecera">
+      <h2 id="r-titulo" data-t="fotoTitulo">Foto</h2>
+      <button class="cerrar" data-t-title="cerrar" aria-label="Cerrar" title="Cerrar">
+        <svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg>
+      </button>
+    </div>
+    <figure><img id="vista" alt=""><figcaption id="medida"></figcaption></figure>
+    <div class="segmentos">
+      <label><input type="radio" name="formato" value="h"><span data-t="horizontal">Horizontal</span></label>
+      <label><input type="radio" name="formato" value="v"><span data-t="vertical">Vertical</span></label>
+    </div>
+    <div class="botones">
+      <button id="compartir" class="sutil" hidden data-t="compartir">Compartir</button>
+      <button id="guardar" class="principal" data-t="guardar" autofocus>Guardar PNG</button>
+    </div>
+  </dialog>
+  <script type="module" src="juego.mjs"></script>
+</body>
+</html>
